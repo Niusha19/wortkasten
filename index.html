@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wortkasten</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wortkasten">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffd23f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly study companion for tired evenings, quick and calm
+   IDEA: the Karteikasten, the index-card box German pupils learn vocabulary with
+   PICTURE: the working list and flashcards; card edges coloured der blue, die red, das green
+   COLOUR and TYPE: white paper, dark ink, school-notebook yellow band; Outfit titles, Inter text
+   LAYOUT: one column up to 640px, bottom tab bar Scan / Words / Learn */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6170,#9ba1ae);--line:light-dark(#e5e6e9,#2a2d34);--card:light-dark(#f5f5f3,#1b1d22);--yel:light-dark(#ffd23f,#e2b10f);--der:light-dark(#1f5fd1,#77a5ff);--die:light-dark(#cf2f3d,#ff8089);--das:light-dark(#178448,#52d48c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.top{background:var(--yel);color:#1a1600;padding:calc(env(safe-area-inset-top) + 18px) max(5vw,18px) 16px;padding-left:max(5vw,18px,env(safe-area-inset-left))}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:16px}
+.top h1{font-size:32px}.top p{margin:4px 0 0;font-size:15px}
+.top svg{width:88px;height:64px;flex:none;margin-left:auto}
+main{max-width:640px;margin:0 auto;padding:22px max(4vw,16px)}
+.view h2{font-size:26px;margin-bottom:6px}
+.hint{color:var(--mute);margin:0 0 18px}
+.row{display:flex;align-items:center;gap:12px;margin:12px 0}
+.row label{font-weight:600;flex:none}
+select,input[type=search],input[type=text],textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}
+.row select{width:auto;min-width:120px}
+:focus-visible{outline:3px solid var(--der);outline-offset:2px}
+.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;width:100%;margin-top:12px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent}
+.link{all:unset;cursor:pointer;color:var(--der);font-weight:600;padding:10px 0;min-height:24px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:18px;padding:28px 16px;cursor:pointer;text-align:center;background:var(--card)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid var(--der)}
+.drop svg{width:44px;height:44px}.drop b{font-size:17px}.drop span{color:var(--mute);font-size:14px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.thumbs div{position:relative}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:16px;cursor:pointer}
+.status{min-height:24px;color:var(--mute);margin:12px 0 0}
+.note{background:var(--card);border-radius:12px;padding:12px 14px;color:var(--mute);font-size:14px}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.rhead h3{font-size:20px}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
+.dup{font-size:13px;color:var(--mute)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.tools select{width:auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips button{flex:none;font:600 14px Inter,sans-serif;min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gh{font-size:15px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600;margin:20px 0 2px}
+.count{color:var(--mute);font-size:14px;margin:8px 0 0}
+.w{display:grid;grid-template-columns:5px minmax(0,1fr) auto 44px;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:64px}
+.bar{align-self:stretch;margin:10px 0;border-radius:3px;background:var(--line)}
+.bar.a-der{background:var(--der)}.bar.a-die{background:var(--die)}.bar.a-das{background:var(--das)}
+.wm{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:10px 0;gap:1px}
+.wm:focus-visible{outline:3px solid var(--der)}
+.de{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.art{font-style:normal}
+.t-der{color:var(--der)}.t-die{color:var(--die)}.t-das{color:var(--das)}
+.pl{font-size:14px;color:var(--mute)}.en{font-size:15px}
+.fa{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;unicode-bidi:isolate}
+.wm .fa{font-size:16px;text-align:start}
+.ans.fa{font:600 26px/1.4 Vazirmatn,Tahoma,sans-serif}
+.fill{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+.fill .btn{width:auto;margin:0;min-height:40px;padding:6px 14px;font-size:14px}
+.again-note{color:var(--die);font-size:14px;font-weight:600}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;color:var(--mute);white-space:nowrap}
+.lvl{letter-spacing:1px}
+.spk{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.spk svg{width:22px;height:22px}
+.empty{text-align:center;color:var(--mute);padding:36px 12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.seg button{font:600 14px Inter,sans-serif;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;padding:4px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;height:130px;margin:20px 0 4px}
+.bx{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;gap:3px}
+.bx i{display:block;background:var(--yel);border-radius:8px 8px 3px 3px;min-height:6px;transition:height .4s}
+.bx b{font-size:15px}.bx span{font-size:13px;color:var(--mute)}
+.start{text-align:center;padding:18px 0}
+.big{font:700 52px/1 Outfit,sans-serif;margin:8px 0 4px}
+.prog{color:var(--mute);font-size:14px;margin:18px 0 8px;text-align:center}
+.card{min-height:250px;border-radius:20px;background:var(--card);border:1px solid var(--line);border-left:10px solid var(--ac,var(--line));padding:28px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 8px 0 -3px var(--line),0 16px 0 -7px var(--line)}
+.card.a-der{--ac:var(--der)}.card.a-die{--ac:var(--die)}.card.a-das{--ac:var(--das)}
+.card p{margin:0}
+.front{font:700 clamp(28px,8vw,40px)/1.1 Outfit,sans-serif;overflow-wrap:anywhere}
+.ans{font:600 22px/1.25 Inter,sans-serif}
+.sub{color:var(--mute)}
+.ex{font-style:italic;color:var(--mute);font-size:15px}
+.tap{color:var(--mute);font-size:14px}
+.open .back{animation:rise .25s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.open .back{animation:none}.bx i{transition:none}}
+.grade,.arts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.arts{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+.ab{font:700 22px Outfit,sans-serif;min-height:64px;border-radius:14px;border:0;color:#fff;cursor:pointer}
+.b-der{background:var(--der)}.b-die{background:var(--die)}.b-das{background:var(--das)}
+.ab{color:light-dark(#fff,#0e0f12)}
+.verdict{font-size:18px}
+.saybar{display:flex;justify-content:center;margin-top:6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
+.tabs svg{width:24px;height:24px}
+.tabs a[aria-current=page]{color:var(--ink)}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog form{padding:20px;display:grid;gap:10px}
+dialog label{font-weight:600;font-size:14px;display:grid;gap:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{margin-top:4px}
+#f-del{color:var(--die)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media(max-width:420px){.top svg{width:64px}.top h1{font-size:28px}.w{grid-template-columns:5px minmax(0,1fr) auto 40px;gap:8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>Wortkasten</h1><p id="stats">Your German word box</p></div>
+  <svg viewBox="0 0 88 64" aria-hidden="true">
+    <rect x="14" y="4" width="40" height="30" rx="3" fill="#77a5ff" transform="rotate(-8 34 19)"/>
+    <rect x="30" y="2" width="40" height="30" rx="3" fill="#ff8089" transform="rotate(6 50 17)"/>
+    <rect x="24" y="8" width="40" height="30" rx="3" fill="#52d48c"/>
+    <path d="M6 26h76l-6 36H12z" fill="#1a1600"/><path d="M6 26h76v5H6z" fill="#3a3310"/>
+    <rect x="34" y="40" width="20" height="6" rx="3" fill="#ffd23f"/>
+  </svg>
+</div></header>
+
+<main>
+<section id="v-scan" class="view" hidden>
+  <h2>Add words from a photo</h2>
+  <p class="hint">Photograph the vocabulary list of a lesson. The app reads the German words on your phone, then you pick the ones you want and it adds the English and Farsi meanings. Straight, sharp photos in good light work best.</p>
+  <div class="row"><label for="lesson">Lesson</label><select id="lesson"></select></div>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept="image/*" multiple>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
+    <b>Take or choose photos</b><span>Up to 5 pages at once</span>
+  </label>
+  <div id="thumbs" class="thumbs"></div>
+  <button id="read" class="btn primary" disabled>Read the words</button>
+  <p id="status" class="status" role="status"></p>
+  <div id="review" hidden>
+    <div class="rhead"><h3 id="rcount"></h3><button id="rall" class="link">Select all</button></div>
+    <ul id="rlist" class="list"></ul>
+    <button id="radd" class="btn primary">Add to my words</button>
+  </div>
+  <button id="manual" class="btn ghost">Type a word in yourself</button>
+</section>
+
+<section id="v-words" class="view" hidden>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search German or English" aria-label="Search words">
+    <select id="sort" aria-label="Sort words">
+      <option value="new">Newest</option><option value="az">A to Z</option><option value="lesson">By lesson</option>
+      <option value="type">By word type</option><option value="article">By der, die, das</option><option value="weak">Weakest first</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="wfill"></div>
+  <p class="count" id="wcount"></p>
+  <div id="wlist"></div>
+  <p id="wempty" class="empty" hidden>No words here yet.<br>Go to <a href="#scan">Scan</a> and photograph your first vocabulary list.</p>
+  <button id="copy" class="btn ghost">Copy the list as text</button>
+  <h3 class="gh">Backup</h3>
+  <p class="hint" style="margin:4px 0 0">Your words live only on this phone. Save a backup now and then, for example in iCloud Drive.</p>
+  <div class="two"><button id="exp" class="btn">Save backup</button><label class="btn" style="text-align:center;display:flex;align-items:center;justify-content:center">Load backup<input id="imp" type="file" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+</section>
+
+<section id="v-learn" class="view" hidden>
+  <div class="seg" id="mode">
+    <button data-m="de" aria-pressed="true">German → Farsi</button>
+    <button data-m="fa" aria-pressed="false">Farsi → German</button>
+    <button data-m="art" aria-pressed="false">der, die, das</button>
+  </div>
+  <div class="row"><label for="scope">Words from</label><select id="scope"></select></div>
+  <div class="boxes" id="boxes" aria-label="Words in each box"></div>
+  <div id="stage"></div>
+</section>
+</main>
+
+<nav class="tabs">
+  <a href="#scan" data-v="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>Scan</a>
+  <a href="#words" data-v="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Words</a>
+  <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></svg>Learn</a>
+</nav>
+
+<dialog id="sheet">
+  <form id="f">
+    <h3 id="f-title">Edit word</h3>
+    <div class="two">
+      <label>Article<select id="f-article"><option value="">none</option><option>der</option><option>die</option><option>das</option></select></label>
+      <label>Word type<select id="f-type"><option value="noun">Noun</option><option value="verb">Verb</option><option value="adj">Adjective</option><option value="phrase">Phrase</option><option value="other">Other</option></select></label>
+    </div>
+    <label>German<input id="f-de" type="text" required autocomplete="off" autocapitalize="off"></label>
+    <div class="two">
+      <label>Plural or verb forms<input id="f-pl" type="text" autocomplete="off" autocapitalize="off"></label>
+      <label>Lesson<select id="f-lesson"></select></label>
+    </div>
+    <label>English<input id="f-en" type="text" autocomplete="off"></label>
+    <label>Farsi<input id="f-fa" type="text" autocomplete="off" lang="fa" dir="rtl" class="fa"></label>
+    <label>Example sentence<textarea id="f-ex" rows="2"></textarea></label>
+    <div class="acts"><button type="button" class="btn ghost" id="f-cancel">Cancel</button><button class="btn primary" id="f-save">Save</button></div>
+    <button type="button" class="btn ghost" id="f-del">Delete word</button>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5, IV=[0,0,1,3,7,14], MAXF=5;
+const ARTS=['der','die','das'];
+const LESSONS=[...Array(12)].map((_,i)=>'L'+(i+1)).concat('Other');
+const TYPES={noun:'Nouns',verb:'Verbs',adj:'Adjectives',phrase:'Phrases',other:'Other'};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const S={words:new Map(),files:[],found:[],filter:'all',ses:null,mode:'de',edit:null,delArm:false,filling:false};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const mkid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const artOk=a=>ARTS.includes(a)?a:'';
+const keyOf=w=>((w.article||'')+' '+w.de).trim().toLowerCase();
+const have=w=>[...S.words.values()].some(x=>keyOf(x)===keyOf(w));
+const dots=b=>'●'.repeat(b||1)+'○'.repeat(5-(b||1));
+const deLine=w=>(w.article?`<span class="art t-${artOk(w.article)}">${esc(w.article)}</span> `:'')+esc(w.de);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+
+function opts(sel,list,val){sel.innerHTML=list.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');if(val!=null)sel.value=val}
+opts($('#lesson'),LESSONS.map(l=>[l,l==='Other'?'Other':'Lesson '+l.slice(1)]),ls.get('wk-lesson','L5'));
+opts($('#f-lesson'),LESSONS.map(l=>[l,l]));
+opts($('#scope'),[['all','All lessons'],...LESSONS.map(l=>[l,l==='Other'?'Other':'Lesson '+l.slice(1)])]);
+$('#lesson').onchange=e=>ls.set('wk-lesson',e.target.value);
+
+/* storage: this phone only */
+function norm(w){const s=v=>typeof v==='string'?v.trim().slice(0,240):'';const a=artOk(s(w.article).toLowerCase());const ty=TYPES[s(w.type)]?s(w.type):(a?'noun':'other');return{de:s(w.de),article:a,plural:s(w.plural),forms:s(w.forms),type:ty,en:s(w.en),fa:s(w.fa),example:s(w.example)}}
+function newWord(w,i=0){const n=Date.now()+i;return{...w,id:mkid(),box:1,due:n,created:n}}
+function save(){if(!ls.set('wk-words',[...S.words.values()]))toast('Could not save. The phone storage may be full.')}
+function put(w,quiet){S.words.set(w.id,w);save();if(!quiet)render()}
+function del(id){S.words.delete(id);save();render()}
+ls.get('wk-words',[]).forEach(w=>{if(w&&w.id&&w.de)S.words.set(w.id,w)});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* routing */
+function route(){let v=location.hash.slice(1);if(!['scan','words','learn'].includes(v))v=S.words.size?'words':'scan';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* render */
+function render(){
+  const all=[...S.words.values()],now=Date.now(),due=all.filter(w=>(w.due||0)<=now).length;
+  $('#stats').textContent=all.length?`${all.length} words · ${due} due today`:'Your German word box';
+  renderWords();renderLearn();renderFill();
+}
+function rowHTML(w){const a=artOk(w.article);return `<div class="w"><span class="bar ${a?'a-'+a:''}"></span><button class="wm" data-edit="${esc(w.id)}"><span class="de">${deLine(w)}</span>${w.plural?`<span class="pl">Pl. ${esc(w.plural)}</span>`:''}${w.forms?`<span class="pl">${esc(w.forms)}</span>`:''}<span class="en">${esc(w.en)}</span>${w.fa?`<span class="fa" lang="fa" dir="rtl">${esc(w.fa)}</span>`:''}</button><span class="meta"><span>${esc(w.lesson||'')}</span><span class="lvl" title="Box ${w.box||1} of 5">${dots(w.box)}</span></span><button class="spk" data-say="${esc(w.id)}" aria-label="Hear ${esc(w.de)}">${SPK}</button></div>`}
+function renderWords(){
+  const f=S.filter,q=$('#q').value.trim().toLowerCase(),sort=$('#sort').value;
+  const chipsData=[['all','All'],['der','der'],['die','die'],['das','das'],['verb','Verbs'],['adj','Adjectives'],['phrase','Phrases']];
+  $('#chips').innerHTML=chipsData.map(([v,l])=>`<button data-f="${v}" aria-pressed="${f===v}">${l}</button>`).join('');
+  let a=[...S.words.values()];
+  if(f!=='all')a=a.filter(w=>ARTS.includes(f)?w.article===f:w.type===f);
+  if(q)a=a.filter(w=>(w.de+' '+w.en+' '+(w.fa||'')+' '+(w.plural||'')).toLowerCase().includes(q));
+  const az=(x,y)=>x.de.localeCompare(y.de,'de',{sensitivity:'base'});
+  const by={new:(x,y)=>(y.created||0)-(x.created||0),az,weak:(x,y)=>(x.box||1)-(y.box||1)||az(x,y),
+    lesson:(x,y)=>LESSONS.indexOf(x.lesson)-LESSONS.indexOf(y.lesson)||az(x,y),
+    type:(x,y)=>Object.keys(TYPES).indexOf(x.type)-Object.keys(TYPES).indexOf(y.type)||az(x,y),
+    article:(x,y)=>((ARTS.indexOf(x.article)+4)%4)-((ARTS.indexOf(y.article)+4)%4)||az(x,y)};
+  a.sort(by[sort]||by.new);
+  const gk={lesson:w=>w.lesson==='Other'?'Other':'Lesson '+String(w.lesson||'').slice(1),type:w=>TYPES[w.type]||'Other',article:w=>w.article||'No article'}[sort];
+  let html='',last=null;
+  for(const w of a){if(gk){const g=gk(w);if(g!==last){html+=`<h3 class="gh">${esc(g)}</h3>`;last=g}}html+=rowHTML(w)}
+  $('#wlist').innerHTML=html;
+  $('#wcount').textContent=a.length?`${a.length} ${a.length===1?'word':'words'}`:'';
+  $('#wempty').hidden=a.length>0;$('#copy').hidden=!a.length;
+}
+$('#q').oninput=renderWords;$('#sort').onchange=e=>{ls.set('wk-sort',e.target.value);renderWords()};
+$('#sort').value=ls.get('wk-sort','new');
+$('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.filter=b.dataset.f;renderWords()}};
+$('#wlist').onclick=e=>{const s=e.target.closest('[data-say]');if(s)return say(S.words.get(s.dataset.say));const ed=e.target.closest('[data-edit]');if(ed)openEdit(ed.dataset.edit)};
+const listText=()=>[...S.words.values()].sort((x,y)=>x.de.localeCompare(y.de,'de')).map(w=>`${w.article?w.article+' ':''}${w.de}${w.plural?', '+w.plural:''}${w.forms?' ('+w.forms+')':''} = ${w.en}${w.fa?' / '+w.fa:''}${w.lesson?' ['+w.lesson+']':''}`).join('\n');
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(listText());toast('List copied')}catch(e){toast('Copying is blocked here')}};
+
+/* backup */
+$('#exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'wortkasten',v:1,words:[...S.words.values()]},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wortkasten-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());const list=Array.isArray(j)?j:j.words;let n=0;
+    for(const r of list||[]){if(!r||typeof r.de!=='string')continue;const w={...norm(r),lesson:LESSONS.includes(r.lesson)?r.lesson:'Other',box:Math.min(5,Math.max(1,+r.box||1)),due:+r.due||Date.now(),created:+r.created||Date.now(),id:typeof r.id==='string'?r.id:mkid()};
+      const old=[...S.words.values()].find(x=>keyOf(x)===keyOf(w));if(old)continue;S.words.set(w.id,w);n++}
+    save();render();toast(n?`${n} words loaded`:'No new words in this backup')}catch(err){toast('This file is not a Wortkasten backup')}};
+
+/* speech: the phone's own German voice */
+function say(w){if(!w)return;const txt=(w.article?w.article+' ':'')+w.de;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='de-DE';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('Speech is not available here')}}
+
+/* translation: free MyMemory service, needs internet */
+let quotaHit=false;
+async function tr(text,to){if(quotaHit)throw new Error('quota');
+  const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=de|'+to);
+  if(!r.ok)throw new Error('net');const j=await r.json();const t=String(j?.responseData?.translatedText||'').trim();
+  if(/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)||String(j.responseStatus)==='429'){quotaHit=true;throw new Error('quota')}
+  return t.slice(0,240)}
+async function translate(ids,label){let done=0,fail=0;const st=$('#status');
+  for(const id of ids){const w=S.words.get(id);if(!w)continue;const phrase=(w.article?w.article+' ':'')+w.de;const patch={};
+    try{if(!w.en)patch.en=await tr(phrase,'en');if(!w.fa)patch.fa=await tr(phrase,'fa')}catch(e){fail++;if(quotaHit)break}
+    const cur=S.words.get(id);if(cur&&Object.keys(patch).length)put({...cur,...patch},true);
+    done++;if(label)st.textContent=`${label} ${done} of ${ids.length}…`}
+  render();if(label)st.textContent='';
+  if(quotaHit)toast('Free daily translation limit reached. The rest will work tomorrow.');
+  else if(fail)toast('Some meanings could not be added. Check your internet and tap “Add meanings”.')}
+
+const missing=()=>[...S.words.values()].filter(w=>!w.fa||!w.en);
+const fillHTML=()=>{const n=missing().length;return n?`<div class="fill"><span>${n} ${n===1?'word has':'words have'} no English or Farsi meaning yet.</span><button class="btn" data-act="fillfa"${S.filling?' disabled':''}>${S.filling?'Adding…':'Add meanings'}</button></div>`:''};
+function renderFill(){$('#wfill').innerHTML=fillHTML()}
+async function fillFa(){if(S.filling)return;if(!navigator.onLine){toast('Connect to the internet to add meanings');return}S.filling=true;quotaHit=false;render();
+  try{await translate(missing().map(w=>w.id))}finally{S.filling=false;render()}}
+$('#wfill').onclick=e=>{if(e.target.closest('[data-act=fillfa]'))fillFa()};
+
+/* reading photos on the phone */
+function renderThumbs(){$('#thumbs').innerHTML=S.files.map((f,i)=>`<div><img src="${f.url}" alt="Photo ${i+1}"><button data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');$('#read').disabled=!S.files.length}
+$('#file').onchange=e=>{for(const f of e.target.files){if(S.files.length>=MAXF){toast('5 photos at most per scan');break}if(f.type.startsWith('image/')||!f.type)S.files.push({file:f,url:URL.createObjectURL(f)})}e.target.value='';renderThumbs()};
+$('#thumbs').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){const [x]=S.files.splice(+b.dataset.rm,1);URL.revokeObjectURL(x.url);renderThumbs()}};
+async function prep(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const k=Math.min(1,2200/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.35)';x.drawImage(img,0,0,c.width,c.height);return c}catch(e){return file}finally{URL.revokeObjectURL(url)}}
+
+const STOP=new Set(('der die das den dem des ein eine einen einem einer eines und oder aber denn sondern ich du er sie es wir ihr mich dich sich uns euch mir dir ihm ihn ihnen mein meine dein deine sein seine unser euer ihre '+
+ 'mit von zu zum zur in im ins an am auf aus bei für nach über unter um vor hinter neben zwischen durch gegen ohne bis seit nicht kein keine keinen auch noch schon sehr so ja nein doch mal man hier dort da dann '+
+ 'ist sind war waren bin bist seid hat haben habe hast hatte wird werden kann können muss müssen soll will möchte was wer wie wo wohin woher wann warum welche welcher welches dass weil wenn als ob nur oft immer gern viel mehr '+
+ 'seite lektion übung hören lesen schreiben sprechen ordnen ergänzen markieren kreuzen zuordnen fragen antworten kurs partner partnerin alle zweit zu richtig falsch beispiel text bild foto wortschatz grammatik xpress xtra starten').split(' '));
+function uml(s){let suf='';const m=s.match(/(er|el|en)$/);if(m&&s.length>4){suf=m[1];s=s.slice(0,-2)}
+  const r=s.match(/^(.*?)(Au|au|A|a|O|o|U|u)([^aeiouäöüAEIOUÄÖÜ]*)$/);if(!r)return s+suf;
+  const map={Au:'Äu',au:'äu',A:'Ä',a:'ä',O:'Ö',o:'ö',U:'Ü',u:'ü'};return r[1]+map[r[2]]+r[3]+suf}
+function plural(sg,n){n=(n||'').trim();if(!n||/^\(?\s*(sg|nur|pl)/i.test(n))return'';const um=/[¨̈]|^-?[äöü]/.test(n);
+  const suf=n.replace(/[¨̈\-–—\s.]/g,'').replace(/^[äöü](?=[a-z]*$)/,'');
+  if(/^[A-ZÄÖÜ]/.test(suf)&&suf.length>2)return suf;return (um?uml(sg):sg)+suf}
+function guessArt(w){const l=w.toLowerCase();if(/(ung|heit|keit|schaft|tion|tät)$/.test(l))return'die';if(/(chen|lein|ment)$/.test(l))return'das';if(/(ling|ismus)$/.test(l))return'der';return''}
+function sentenceWith(text,word){const s=text.split('\n').flatMap(l=>l.replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/)).find(x=>x.includes(word)&&x.length>15&&x.length<140&&/^[A-ZÄÖÜ]/.test(x)&&/[.!?]$/.test(x)&&!/,\s*[-¨]/.test(x));return s||''}
+function extract(text){const out=[],seen=new Set();const add=(w,sure)=>{w.de=w.de.replace(/[^A-Za-zÄÖÜäöüß-]+$/,'');if(w.de.length<2)return;const k=keyOf(w);if(seen.has(k))return;seen.add(k);out.push({...w,sure})};
+  const used=new Set();
+  for(const raw of text.split('\n')){const line=raw.replace(/[|_•·]/g,' ').replace(/\s+/g,' ').trim();if(!line||line.length>70)continue;
+    let m=line.match(/^(?:\d+\s+)?(der|die|das|Der|Die|Das)\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,})\s*(?:,\s*([^\s,;:()]+))?/);
+    if(m){const de=m[2];add({de,article:m[1].toLowerCase(),plural:plural(de,m[3]),type:'noun',example:sentenceWith(text,de)},true);used.add(de);continue}
+    m=line.match(/^(?:\d+\s+)?(sich\s+)?([a-zäöüß]{2,}(?:en|ern|eln))\s*(?:,\s*(.{2,50}))?$/);
+    if(m&&!STOP.has(m[2])&&(m[3]||line.split(' ').length<=2)){add({de:(m[1]||'')+m[2],article:'',forms:(m[3]||'').trim(),type:'verb',example:sentenceWith(text,m[2])},true);used.add(m[2]);continue}}
+  for(const t of text.match(/[A-Za-zÄÖÜäöüß]{3,}/g)||[]){if(used.has(t)||STOP.has(t.toLowerCase()))continue;
+    const cap=/^[A-ZÄÖÜ]/.test(t);add({de:t,article:cap?guessArt(t):'',plural:'',type:cap?'noun':(/(en|ern|eln)$/.test(t)?'verb':'other'),example:sentenceWith(text,t)},false)}
+  return out}
+let worker=null;
+async function getWorker(st){if(worker)return worker;if(!window.Tesseract)throw new Error('nolib');
+  worker=await Tesseract.createWorker('deu',1,{logger:m=>{if(m.status==='recognizing text')st.textContent=`Reading photo ${S.cur} of ${S.files.length}… ${Math.round(m.progress*100)}%`;else if(/load/.test(m.status))st.textContent='Preparing the German reader (first time takes a minute)…'}});return worker}
+$('#read').onclick=async()=>{if(!S.files.length)return;const btn=$('#read'),st=$('#status');btn.disabled=true;st.textContent='Preparing…';
+  try{const w=await getWorker(st);let text='';S.cur=0;
+    for(const f of S.files){S.cur++;const img=await prep(f.file);const r=await w.recognize(img);text+='\n'+(r.data.text||'')}
+    const lesson=$('#lesson').value;const list=extract(text);
+    if(!list.length){st.textContent='No German words found. Try a sharper photo, straight from above, in good light.';return}
+    S.found=list.map(x=>{const d=have(x);return{...norm(x),lesson,dup:d,sure:x.sure,pick:x.sure&&!d}}).sort((a,b)=>(b.sure-a.sure));
+    st.textContent='';renderReview();
+  }catch(e){st.textContent=e&&e.message==='nolib'?'The German reader could not load. Connect to the internet once and try again.':'Something went wrong while reading. Please try again.'}
+  finally{btn.disabled=!S.files.length}};
+function renderReview(){const box=$('#review');box.hidden=!S.found.length;if(!S.found.length)return;
+  const n=S.found.filter(f=>f.pick).length,sure=S.found.filter(f=>f.sure).length;
+  $('#rcount').textContent=`${S.found.length} words found`;
+  let html='',hdr=false;
+  S.found.forEach((w,i)=>{if(!w.sure&&!hdr){hdr=true;html+=`<li><p class="gh">${sure?'Other words on the page. Tap the ones you want.':'Tap the words you want to learn.'}</p></li>`}
+    html+=`<li><label><input type="checkbox" data-i="${i}" ${w.pick?'checked':''}><span><span class="de">${deLine(w)}</span>${w.plural?` <span class="pl">· Pl. ${esc(w.plural)}</span>`:''}${w.forms?` <span class="pl">· ${esc(w.forms)}</span>`:''}${!w.sure&&w.type==='noun'&&!w.article?' <span class="dup">· set the article later</span>':''}${w.dup?'<br><span class="dup">Already in your words</span>':''}</span></label></li>`});
+  $('#rlist').innerHTML=html;
+  $('#radd').textContent=n?`Add ${n} ${n===1?'word':'words'}`:'Select words to add';$('#radd').disabled=!n;
+  $('#rall').textContent=n===S.found.length?'Select none':'Select all'}
+$('#rlist').onchange=e=>{const i=e.target.dataset.i;if(i!=null){S.found[+i].pick=e.target.checked;renderReview()}};
+$('#rall').onclick=()=>{const all=S.found.every(f=>f.pick);S.found.forEach(f=>f.pick=!all);renderReview()};
+$('#radd').onclick=async()=>{const pick=S.found.filter(f=>f.pick);$('#radd').disabled=true;const ids=[];
+  pick.forEach((f,i)=>{const{pick:_p,dup:_d,sure:_s,...w}=f;const nw=newWord(w,i);ids.push(nw.id);put(nw,true)});
+  S.found=[];S.files.forEach(f=>URL.revokeObjectURL(f.url));S.files=[];renderThumbs();renderReview();render();
+  quotaHit=false;if(navigator.onLine)await translate(ids,'Adding meanings');
+  toast(`${pick.length} ${pick.length===1?'word':'words'} added`);$('#sort').value='new';location.hash='words'};
+$('#manual').onclick=()=>openEdit(null);
+
+/* edit sheet */
+const sheet=$('#sheet');
+function openEdit(id){const w=id?S.words.get(id):null;S.edit=id;S.delArm=false;
+  $('#f-title').textContent=w?'Edit word':'New word';$('#f-del').hidden=!w;$('#f-del').textContent='Delete word';
+  $('#f-article').value=w?.article||'';$('#f-type').value=w?.type||'noun';$('#f-de').value=w?.de||'';
+  $('#f-pl').value=w?(w.type==='verb'?w.forms:w.plural)||'':'';$('#f-lesson').value=w?.lesson||$('#lesson').value;
+  $('#f-en').value=w?.en||'';$('#f-fa').value=w?.fa||'';$('#f-ex').value=w?.example||'';
+  try{sheet.showModal()}catch(e){sheet.setAttribute('open','')}
+  if(!w)setTimeout(()=>$('#f-de').focus(),50)}
+$('#f').onsubmit=async e=>{e.preventDefault();const type=$('#f-type').value,pl=$('#f-pl').value;
+  const w=norm({de:$('#f-de').value,article:$('#f-article').value,type,plural:type==='verb'?'':pl,forms:type==='verb'?pl:'',en:$('#f-en').value,fa:$('#f-fa').value,example:$('#f-ex').value});
+  if(!w.de)return;w.lesson=$('#f-lesson').value;const base=S.edit?S.words.get(S.edit):null;
+  sheet.close();const nw=base?{...base,...w}:newWord(w);put(nw);toast(base?'Saved':'Word added');
+  if((!nw.en||!nw.fa)&&navigator.onLine){quotaHit=false;translate([nw.id])}};
+$('#f-cancel').onclick=()=>sheet.close();
+$('#f-del').onclick=()=>{if(!S.delArm){S.delArm=true;$('#f-del').textContent='Tap again to delete';return}sheet.close();del(S.edit);toast('Word deleted')};
+$('#f-article').onchange=e=>{if(e.target.value)$('#f-type').value='noun'};
+
+/* learn */
+function pool(){const sc=$('#scope').value;let a=[...S.words.values()];if(sc!=='all')a=a.filter(w=>w.lesson===sc);if(S.mode==='art')a=a.filter(w=>w.article);return a}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderLearn(){
+  const all=[...S.words.values()],c=[0,0,0,0,0];all.forEach(w=>c[Math.min(5,Math.max(1,w.box||1))-1]++);const mx=Math.max(1,...c);
+  const lab=['New','1 day','3 days','1 week','Known'];
+  $('#boxes').innerHTML=c.map((n,i)=>`<div class="bx"><b>${n}</b><i style="height:${Math.round(n/mx*70)}px"></i><span>${lab[i]}</span></div>`).join('');
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  $('#stage').innerHTML=stageHTML()}
+const meaning=w=>w.fa?`<p class="ans fa" lang="fa" dir="rtl">${esc(w.fa)}</p>${w.en?`<p class="sub">${esc(w.en)}</p>`:''}`:`<p class="ans">${esc(w.en)}</p>`;
+function stageHTML(){const s=S.ses;
+  if(!s){const p=pool(),now=Date.now(),due=p.filter(w=>(w.due||0)<=now).length,fill=S.mode!=='art'?fillHTML():'';
+    if(!p.length)return `<p class="empty">${S.mode==='art'?'No nouns with an article in this selection yet.':'No words in this selection yet.'}<br><a href="#scan">Add words from a photo</a></p>`;
+    if(due)return fill+`<div class="start"><p class="big">${due}</p><p>${due===1?'word is':'words are'} due today. Words you don't remember come back until you know them.</p><button class="btn primary" data-act="go">Start ${Math.min(due,20)} cards</button></div>`;
+    return fill+`<div class="start"><p class="big">0</p><p>words due. Well done, your box is up to date.</p><button class="btn" data-act="go">Practise ${Math.min(p.length,20)} weak words anyway</button></div>`}
+  if(!s.q.length)return `<div class="start"><p class="big">${s.n}</p><p>${s.n===1?'word':'words'} learned. ${s.missed.size?`${s.missed.size} needed more than one try, so ${s.missed.size===1?'it comes':'they come'} back tomorrow.`:'All remembered on the first try. Perfekt!'}</p><button class="btn primary" data-act="end">Done</button></div>`;
+  const w=S.words.get(s.q[0]);if(!w){s.q.shift();return stageHTML()}
+  const a=artOk(w.article),cls=a?'a-'+a:'',learned=s.n-new Set(s.q).size;
+  const prog=`<p class="prog">${learned} of ${s.n} learned${s.missed.has(w.id)?' · <span class="again-note">again</span>':''}</p>`;
+  const extra=`${w.plural?`<p class="sub">Pl. ${esc(w.plural)}</p>`:''}${w.forms?`<p class="sub">${esc(w.forms)}</p>`:''}${w.example?`<p class="ex">${esc(w.example)}</p>`:''}`;
+  const spk=`<div class="saybar"><button class="spk" data-act="say" aria-label="Hear the word">${SPK}</button></div>`;
+  if(S.mode==='art'){const ans=s.ans;
+    return prog+`<div class="card ${ans?cls:''}"><p class="front">${ans?deLine(w):esc(w.de)}</p>${w.fa?`<p class="sub fa" lang="fa" dir="rtl">${esc(w.fa)}</p>`:`<p class="sub">${esc(w.en)}</p>`}${ans?`<p class="verdict">${ans===a?'Richtig!':'Not quite. It is <b class="t-'+a+'">'+a+'</b>. This one comes back in a moment.'}</p>`:''}</div>`+spk
+      +(ans?`<button class="btn primary" data-act="next">Next</button>`:`<div class="arts">${ARTS.map(x=>`<button class="ab b-${x}" data-act="art" data-a="${x}">${x}</button>`).join('')}</div>`)}
+  const showCls=S.mode==='de'||s.flip?cls:'';
+  const front=S.mode==='de'?`<p class="front">${deLine(w)}</p>`:(w.fa?`<p class="front fa" lang="fa" dir="rtl">${esc(w.fa)}</p>`:`<p class="front">${esc(w.en)}</p>`);
+  const back=S.mode==='de'?meaning(w):`<p class="ans">${deLine(w)}</p>`;
+  return prog+`<div class="card ${showCls} ${s.flip?'open':''}" role="button" tabindex="0" data-act="flip" aria-label="${s.flip?'Answer shown':'Show the answer'}">${front}${s.flip?`<div class="back">${back}${extra}</div>`:'<p class="tap">Think of the answer, then tap</p>'}</div>`+spk
+    +(s.flip?`<div class="grade"><button class="btn" data-act="g0">I don't remember</button><button class="btn primary" data-act="g1">I remember</button></div>`:'')}
+function grade(ok){const s=S.ses,id=s.q.shift(),w=S.words.get(id);if(!w)return;
+  if(ok){const box=s.missed.has(id)?2:Math.min(5,(w.box||1)+1);put({...w,box,due:Date.now()+IV[box]*DAY})}
+  else{s.missed.add(id);s.q.splice(Math.min(s.q.length,3+Math.floor(Math.random()*3)),0,id);if((w.box||1)!==1||(w.due||0)>Date.now())put({...w,box:1,due:Date.now()})}}
+$('#stage').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,s=S.ses;
+  if(act==='fillfa')fillFa();
+  else if(act==='go'){const p=pool(),now=Date.now();let d=p.filter(w=>(w.due||0)<=now);d=d.length?shuffle(d).slice(0,20):p.sort((x,y)=>(x.box||1)-(y.box||1)||(x.due||0)-(y.due||0)).slice(0,20);const q=shuffle(d.map(w=>w.id));S.ses={q,n:q.length,missed:new Set(),flip:false,ans:null};renderLearn()}
+  else if(act==='end'){S.ses=null;renderLearn()}
+  else if(act==='say'){e.stopPropagation();say(S.words.get(s.q[0]))}
+  else if(act==='flip'&&!s.flip){s.flip=true;renderLearn()}
+  else if(act==='g0'||act==='g1'){s.flip=false;grade(act==='g1');renderLearn()}
+  else if(act==='art'&&!s.ans){s.ans=b.dataset.a;renderLearn()}
+  else if(act==='next'){const w=S.words.get(s.q[0]),ok=w&&s.ans===w.article;s.ans=null;grade(ok);renderLearn()}};
+$('#stage').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.act==='flip'){e.preventDefault();e.target.click()}};
+$('#mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){S.mode=b.dataset.m;S.ses=null;renderLearn()}};
+$('#scope').onchange=()=>{S.ses=null;renderLearn()};
+route();render();renderThumbs();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
