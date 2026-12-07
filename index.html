@@ -484,7 +484,7 @@ function say(w){if(!w)return;const txt=(w.article?w.article+' ':'')+w.de;
 
 /* translation: Google's free web endpoint first, MyMemory as backup; both need internet */
 let quotaHit=false;
-const cleanFa=t=>String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/^(برای|به|یه|یک)\s+/,'').replace(/[.!?؟،,:;…]+$/,'').trim().slice(0,240);
+const cleanFa=(t,ty)=>String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(ty==='verb'?/^(برای|به)\s+/:/^(برای|یه|یک)\s+/,'').replace(/[.!?؟،,:;…]+$/,'').trim().slice(0,240);
 async function gtx(q,to){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl='+to+'&dt=t&q='+encodeURIComponent(q));if(!r.ok)throw new Error('g');const j=await r.json();const t=(j[0]||[]).map(x=>x&&x[0]||'').join('').trim();if(!t)throw new Error('g');return t}
 async function mym(q,to){if(quotaHit)throw new Error('quota');const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair=de|'+to);
   if(!r.ok)throw new Error('net');const j=await r.json();const t=String(j?.responseData?.translatedText||'').trim();
@@ -492,7 +492,7 @@ async function mym(q,to){if(quotaHit)throw new Error('quota');const r=await fetc
 async function tr(text,to,type){let q=text;
   if(type==='verb'){const m=text.match(/^sich\s+(.+)$/);q=m?'sich zu '+m[1]:'zu '+text}
   let t;try{t=await gtx(q,to)}catch(e){t=await mym(text,to)}
-  if(to==='fa')return cleanFa(t);return String(t).replace(/^to\s+/i,type==='verb'?'to ':'').replace(/[.!?]+$/,'').trim().slice(0,240)}
+  if(to==='fa')return cleanFa(t,type);return String(t).replace(/^(the|a|an)\s+/i,'').replace(/[.!?]+$/,'').trim().slice(0,240)}
 async function translate(ids,onStep){let fail=0,done=0;
   for(const id of ids){const w=S.words.get(id);if(!w)continue;const phrase=(w.article?w.article+' ':'')+w.de;const patch={};
     try{if(!w.fa)patch.fa=await tr(phrase,'fa',w.type);if(!w.en)patch.en=await tr(phrase,'en',w.type)}catch(e){fail++;if(quotaHit)break}
