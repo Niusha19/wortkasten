@@ -209,7 +209,16 @@ textarea{resize:vertical}
 #gtopic{width:min(640px,100vw);max-height:92vh;overflow:auto}
 .gtop{display:flex;align-items:center;gap:10px}
 .pill{background:var(--yel);color:var(--onyel);font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px}
-.gx p{margin:0 0 8px}.gx b{color:var(--ink)}
+.gx{margin:0;padding:14px 16px 14px 34px;background:var(--paper);border-radius:18px;box-shadow:var(--sh);display:grid;gap:8px}
+.gx li{line-height:1.55}.gx li::marker{color:var(--yeldeep)}.gx b{color:var(--ink)}
+.gmis{display:grid;gap:8px}
+.gmis div{background:var(--paper);border-radius:14px;box-shadow:var(--sh);padding:10px 14px;display:grid;gap:4px}
+.gmis span{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:baseline}
+.gmis i{font-style:normal;font-weight:700}
+.wr{color:var(--no)}.wr span,.wr{text-decoration-color:var(--no)}
+.rt{color:var(--ok);font-weight:600}
+.gtip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;background:var(--yel);color:var(--onyel);border-radius:16px;padding:12px 16px}
+.gtip b{font:700 14px Outfit,sans-serif;background:var(--onyel);color:var(--yel);padding:2px 8px;border-radius:8px}
 .gnote{background:color-mix(in srgb,var(--yel) 25%,var(--paper));border-radius:14px;padding:10px 14px;font-size:14px}
 .scroll{overflow-x:auto}
 .gtb{border-collapse:collapse;width:100%;background:var(--paper);border-radius:14px;overflow:hidden;font-size:15px;box-shadow:var(--sh)}
@@ -423,6 +432,7 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="grammar.js"></script>
+<script src="grammar-plus.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js" defer></script>
 <script>
 {
@@ -721,6 +731,8 @@ $('#tourAgain').onclick=()=>{setd.close();openTour()};
 /* grammar */
 const G=window.GRAMMAR||[],GL=ls.get('wk-gram',{});
 const gid=(l,i)=>l+'-'+i,gTotal=G.reduce((n,L)=>n+L.p.length,0);
+const GP=window.GRAMMAR_PLUS||{};
+G.forEach(L=>L.p.forEach((t,i)=>{const x=GP[gid(L.l,i)];if(x&&!t._m){t.x=t.x.concat(x.x2||[]);t.e=t.e.concat(x.e2||[]);t.q=t.q.concat(x.q2||[]);t.m=x.m||[];t.tip=x.tip||'';t._m=1}}));
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 let gOpenL=+String(ls.get('wk-lesson','L5')).slice(1)||1,gCur=null;
 function renderGrammar(){const done=Object.values(GL).filter(Boolean).length,pc=Math.round(done/Math.max(1,gTotal)*100);
@@ -742,8 +754,11 @@ function drawTopic(){const{id,l,i}=gCur,L=G.find(x=>x.l===l),t=L.p[i],fl=gFlat()
   const qz=t.q.map((q,qi)=>{const a=gCur.ans[qi];const ok=a===0;const gapTxt=a===undefined?'':(ok?q.o[0]:'');
     return `<div class="gq"><p>${esc(q.s).replace('___',`<span class="gap">${esc(gapTxt)||'&nbsp;'}</span>`)}</p><div class="gopts">${gCur.ord[qi].map(j=>{let c='';if(a!==undefined){if(j===0)c='right';else if(j===a)c='wrong'}return `<button data-q="${qi}" data-o="${j}" class="${c}" ${ok?'disabled':''}>${esc(q.o[j])}</button>`}).join('')}</div>${a!==undefined&&!ok?'<span class="hint" style="margin:0">Not quite. The green one is right.</span>':''}</div>`}).join('');
   $('#gbody').innerHTML=`<div class="gtop"><span class="pill">Lesson ${l} · ${esc(L.t)}</span><button class="icon" data-gc aria-label="Close" style="width:40px;height:40px">✕</button></div>
-    <h2 style="font-size:26px">${esc(t.h)}</h2><div class="gx">${t.x.map(p=>`<p>${md(p)}</p>`).join('')}</div>${t.note?`<p class="gnote">${esc(t.note)}</p>`:''}${tb}
-    <p class="sec" style="margin:8px 4px 0">Examples</p>${ex}<p class="sec" style="margin:8px 4px 0">Check yourself</p>${qz}
+    <h2 style="font-size:26px">${esc(t.h)}</h2>${t.note?`<p class="gnote">${esc(t.note)}</p>`:''}
+    <p class="sec" style="margin:4px 4px 0">How it works</p><ul class="gx">${t.x.map(p=>`<li>${md(p)}</li>`).join('')}</ul>${tb}
+    ${t.m&&t.m.length?`<p class="sec" style="margin:8px 4px 0">Watch out</p><div class="gmis">${t.m.map(([w,r])=>`<div><span class="wr"><i>✕</i>${md(w)}</span><span class="rt"><i>✓</i>${md(r)}</span></div>`).join('')}</div>`:''}
+    ${t.tip?`<div class="gtip"><b>Tip</b><span>${md(t.tip)}</span></div>`:''}
+    <p class="sec" style="margin:8px 4px 0">Examples · ${t.e.length}</p>${ex}<p class="sec" style="margin:8px 4px 0">Check yourself · ${t.q.length} questions</p>${qz}
     <button class="btn ${learned?'':'primary'}" data-gl>${learned?'✓ Learned · tap to undo':'Mark as learned'}</button>
     <div class="gnav"><button class="btn" data-gn="${k-1}" ${k<=0?'disabled':''}>‹ Previous</button><button class="btn" data-gn="${k+1}" ${k>=fl.length-1?'disabled':''}>Next ›</button></div>`}
 $('#gbody').onclick=e=>{const b=e.target.closest('button');if(!b||!gCur)return;
@@ -753,7 +768,7 @@ $('#gbody').onclick=e=>{const b=e.target.closest('button');if(!b||!gCur)return;
   if(b.dataset.gn!=null){const fl=gFlat();const n=fl[+b.dataset.gn];if(n)openTopic(n);return}
   if(b.dataset.q!=null){const qi=+b.dataset.q,o=+b.dataset.o;gCur.ans[qi]=o;
     const t=G.find(x=>x.l===gCur.l).p[gCur.i];
-    if(t.q.every((_,j)=>gCur.ans[j]===0)&&!GL[gCur.id]){GL[gCur.id]=true;ls.set('wk-gram',GL);toast('Richtig! Topic marked as learned');renderGrammar()}
+    if(t.q.every((_,j)=>gCur.ans[j]===0)&&!GL[gCur.id]){GL[gCur.id]=true;ls.set('wk-gram',GL);toast('All correct! Topic marked as learned');renderGrammar()}
     drawTopic()}};
 $('#gtopic').addEventListener('close',()=>{gCur=null});
 
