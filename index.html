@@ -88,7 +88,10 @@ textarea{resize:vertical}
 .track i{display:block;height:100%;background:var(--ok);border-radius:99px}
 
 /* scan */
-.steps{display:flex;gap:8px;margin:2px 0 16px;flex-wrap:wrap}
+.steps{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+.two-seg{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.howto{margin:0 0 12px;padding:16px 16px 16px 36px;background:var(--paper);border-radius:20px;box-shadow:var(--sh);display:grid;gap:8px;font-size:15px}
+.howto li::marker{font-weight:700;color:var(--yeldeep)}
 .steps span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--paper);color:var(--mute);box-shadow:var(--sh)}
 .steps span.on{background:var(--ink);color:var(--paper)}
 .row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
@@ -252,17 +255,29 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
 </section>
 
 <section id="v-scan" class="view" hidden>
-  <div class="steps" id="steps"><span class="on">1 · Photo</span><span>2 · Mark the list</span><span>3 · Pick words</span></div>
   <div class="row"><label for="lesson">Lesson</label><select id="lesson"></select></div>
-  <label class="drop" id="drop">
-    <input type="file" id="file" accept="image/*" multiple>
-    <span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
-    <b>Take or choose photos</b><span>Hold the phone straight above the word list, in good light</span>
-  </label>
-  <div id="thumbs" class="thumbs"></div>
-  <p id="cuthint" class="hint" hidden>Tap a photo to draw a box around the word list or turn it upright. Leaving out pictures and exercises gives much better results.</p>
-  <button id="read" class="btn primary" style="margin-top:14px" disabled>Read the words</button>
-  <div class="pbar" id="pbar" hidden><i></i></div>
+  <div class="seg two-seg" id="how"><button data-h="text" aria-pressed="true">iPhone Live Text · best</button><button data-h="photo" aria-pressed="false">Photo reader</button></div>
+  <div id="byText">
+    <ol class="howto">
+      <li><b>Open the photo</b> of the word list in the <b>Photos</b> app (or point the <b>Camera</b> at the page).</li>
+      <li><b>Touch and hold a word</b> until it is selected, then tap <b>Select All</b> and <b>Copy</b>. If you see the <b>Live Text icon</b> in the corner, tap it first.</li>
+      <li>Come back here and tap <b>Paste</b>.</li>
+    </ol>
+    <textarea id="ltext" rows="7" placeholder="die Wohnung, -en&#10;der Stuhl, ¨-e&#10;fahren, fährt, ist gefahren" spellcheck="false" autocapitalize="off"></textarea>
+    <div class="acts" style="margin-top:10px"><button class="btn" id="paste">Paste</button><button class="btn primary" id="findw">Find the words</button></div>
+  </div>
+  <div id="byPhoto" hidden>
+  <div class="steps" id="steps"><span class="on">1 · Photo</span><span>2 · Mark the list</span><span>3 · Pick words</span></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*" multiple>
+      <span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+      <b>Take or choose photos</b><span>Hold the phone straight above the word list, in good light</span>
+    </label>
+    <div id="thumbs" class="thumbs"></div>
+    <p id="cuthint" class="hint" hidden>Tap a photo to draw a box around the word list or turn it upright. Leaving out pictures and exercises gives much better results.</p>
+    <button id="read" class="btn primary" style="margin-top:14px" disabled>Read the words</button>
+    <div class="pbar" id="pbar" hidden><i></i></div>
+  </div>
   <p id="status" class="status" role="status"></p>
   <div id="review" hidden>
     <div class="lbl" style="margin-top:14px"><h3 id="rcount" style="font-size:20px"></h3><button id="rall" class="link"></button></div>
@@ -346,6 +361,7 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
     <p class="sec" style="margin:8px 4px 0">Backup</p>
     <p class="hint" style="margin:0 4px">Your words live only on this phone. Save a backup now and then, for example in iCloud Drive.</p>
     <div class="acts"><button class="btn" id="exp">Save backup</button><label class="btn" style="font-weight:600;font-size:16px">Load backup<input id="imp" type="file" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+    <button class="btn" id="retr">Translate all words again</button>
     <button class="btn" id="copy">Copy the word list as text</button>
     <button class="btn" id="tourAgain">Show the introduction again</button>
     <button class="btn primary" id="setClose">Close</button>
@@ -466,16 +482,20 @@ $('#wlist').onclick=e=>{const s=e.target.closest('[data-say]');if(s)return say(S
 function say(w){if(!w)return;const txt=(w.article?w.article+' ':'')+w.de;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='de-DE';u.rate=+SET.rate||.9;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
-/* translation: free MyMemory service, needs internet */
+/* translation: Google's free web endpoint first, MyMemory as backup; both need internet */
 let quotaHit=false;
-async function tr(text,to){if(quotaHit)throw new Error('quota');
-  const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=de|'+to);
+const cleanFa=t=>String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/^(برای|به|یه|یک)\s+/,'').replace(/[.!?؟،,:;…]+$/,'').trim().slice(0,240);
+async function gtx(q,to){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl='+to+'&dt=t&q='+encodeURIComponent(q));if(!r.ok)throw new Error('g');const j=await r.json();const t=(j[0]||[]).map(x=>x&&x[0]||'').join('').trim();if(!t)throw new Error('g');return t}
+async function mym(q,to){if(quotaHit)throw new Error('quota');const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair=de|'+to);
   if(!r.ok)throw new Error('net');const j=await r.json();const t=String(j?.responseData?.translatedText||'').trim();
-  if(/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)||String(j.responseStatus)==='429'){quotaHit=true;throw new Error('quota')}
-  return t.slice(0,240)}
+  if(/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)||String(j.responseStatus)==='429'){quotaHit=true;throw new Error('quota')}return t.split(/[.!?؟]\s/)[0]}
+async function tr(text,to,type){let q=text;
+  if(type==='verb'){const m=text.match(/^sich\s+(.+)$/);q=m?'sich zu '+m[1]:'zu '+text}
+  let t;try{t=await gtx(q,to)}catch(e){t=await mym(text,to)}
+  if(to==='fa')return cleanFa(t);return String(t).replace(/^to\s+/i,type==='verb'?'to ':'').replace(/[.!?]+$/,'').trim().slice(0,240)}
 async function translate(ids,onStep){let fail=0,done=0;
   for(const id of ids){const w=S.words.get(id);if(!w)continue;const phrase=(w.article?w.article+' ':'')+w.de;const patch={};
-    try{if(!w.fa)patch.fa=await tr(phrase,'fa');if(!w.en)patch.en=await tr(phrase,'en')}catch(e){fail++;if(quotaHit)break}
+    try{if(!w.fa)patch.fa=await tr(phrase,'fa',w.type);if(!w.en)patch.en=await tr(phrase,'en',w.type)}catch(e){fail++;if(quotaHit)break}
     const cur=S.words.get(id);if(cur&&Object.keys(patch).length)put({...cur,...patch},true);done++;if(onStep)onStep(done,ids.length)}
   render();
   if(quotaHit)toast('Free daily translation limit reached. The rest works tomorrow.');
@@ -565,12 +585,17 @@ async function getWorker(st){if(worker)return worker;if(!window.Tesseract)throw 
 $('#read').onclick=async()=>{if(!S.files.length)return;const btn=$('#read'),st=$('#status');btn.disabled=true;st.textContent='Preparing…';prog(0);
   try{const w=await getWorker(st);let text='';S.cur=0;
     for(const f of S.files){S.cur++;const img=await prep(f);const r=await w.recognize(img);text+='\n'+(r.data.text||'')}
-    const lesson=$('#lesson').value;const list=extract(text);
-    if(!list.length){st.textContent='No German words found. Try a sharper photo, straight from above, in good light.';return}
-    S.found=list.map(x=>{const d=have(x);return{...norm(x),lesson,dup:d,sure:x.sure,pick:x.sure&&!d}}).sort((a,b)=>(b.sure-a.sure));
-    st.textContent='';renderReview();renderThumbs();setTimeout(()=>$('#review').scrollIntoView({behavior:'smooth',block:'start'}),50);
+    if(!showFound(text))st.textContent='No German words found. Try a sharper photo, straight from above, in good light.';else st.textContent='';
   }catch(e){st.textContent=e&&e.message==='nolib'?'The German reader could not load. Connect to the internet once and try again.':'Something went wrong while reading. Please try again.'}
   finally{btn.disabled=!S.files.length;prog(null)}};
+function showFound(text){const lesson=$('#lesson').value;const list=extract(text);if(!list.length)return false;
+  S.found=list.map(x=>{const d=have(x);return{...norm(x),lesson,dup:d,sure:x.sure,pick:x.sure&&!d}}).sort((a,b)=>(b.sure-a.sure));
+  renderReview();renderThumbs();setTimeout(()=>$('#review').scrollIntoView({behavior:'smooth',block:'start'}),50);return true}
+function setHow(m){ls.set('wk-how',m);$$('#how button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===m));$('#byText').hidden=m!=='text';$('#byPhoto').hidden=m!=='photo'}
+$('#how').onclick=e=>{const b=e.target.closest('[data-h]');if(b)setHow(b.dataset.h)};
+setHow(ls.get('wk-how','text'));
+$('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('#ltext').value=t;toast('Text pasted')}else toast('Nothing copied yet')}catch(e){$('#ltext').focus();toast('Tap and hold in the box, then choose Paste')}};
+$('#findw').onclick=()=>{const t=$('#ltext').value;if(!t.trim()){toast('Paste the copied text first');return}if(!showFound(t)){$('#status').textContent='No German words found in this text.'}else{$('#status').textContent='';$('#ltext').value=''}};
 function renderReview(){const box=$('#review');box.hidden=!S.found.length;if(!S.found.length)return;
   const n=S.found.filter(f=>f.pick).length,sure=S.found.filter(f=>f.sure).length;
   $('#rcount').textContent=`${S.found.length} words found`;
@@ -606,7 +631,7 @@ $('#f').onsubmit=e=>{e.preventDefault();const type=$('#f-type').value,pl=$('#f-p
   if((!nw.en||!nw.fa)&&navigator.onLine){quotaHit=false;translate([nw.id])}};
 $('#f-tr').onclick=async()=>{const de=$('#f-de').value.trim();if(!de){toast('Type the German word first');return}const ph=($('#f-article').value?$('#f-article').value+' ':'')+de;
   const b=$('#f-tr');b.textContent='Translating…';quotaHit=false;
-  try{$('#f-fa').value=await tr(ph,'fa');$('#f-en').value=await tr(ph,'en')}catch(e){toast(quotaHit?'Free daily translation limit reached':'No internet connection')}finally{b.textContent='Translate for me'}};
+  const ty=$('#f-type').value;try{$('#f-fa').value=await tr(ph,'fa',ty);$('#f-en').value=await tr(ph,'en',ty)}catch(e){toast(quotaHit?'Free daily translation limit reached':'No internet connection')}finally{b.textContent='Translate for me'}};
 $('#f-cancel').onclick=()=>sheet.close();
 $('#f-del').onclick=()=>{if(!S.delArm){S.delArm=true;$('#f-del').textContent='Tap again to delete';return}sheet.close();del(S.edit)};
 $('#f-article').onchange=e=>{if(e.target.value)$('#f-type').value='noun'};
@@ -620,6 +645,10 @@ $('#s-en').onchange=e=>{SET.en=e.target.checked;saveSet();render()};
 $('#s-rate').onchange=e=>{SET.rate=+e.target.value;saveSet();say({de:'Guten Tag'})};
 $('#setClose').onclick=()=>setd.close();
 const listText=()=>[...S.words.values()].sort((x,y)=>x.de.localeCompare(y.de,'de')).map(w=>`${w.article?w.article+' ':''}${w.de}${w.plural?', '+w.plural:''}${w.forms?' ('+w.forms+')':''} = ${w.fa||''}${w.en?' / '+w.en:''}${w.lesson?' ['+w.lesson+']':''}`).join('\n');
+let retrArm=false;
+$('#retr').onclick=async()=>{const b=$('#retr');if(!retrArm){retrArm=true;b.textContent='Tap again: this replaces all Farsi and English meanings, also ones you typed';return}
+  retrArm=false;b.textContent='Translate all words again';if(!navigator.onLine){toast('Connect to the internet first');return}
+  setd.close();for(const w of S.words.values())S.words.set(w.id,{...w,fa:'',en:''});save();render();go('words');await fillFa()};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(listText());toast('List copied')}catch(e){toast('Copying is blocked here')}};
 $('#exp').onclick=()=>{const blob=new Blob([JSON.stringify({app:'wortkasten',v:1,words:[...S.words.values()],log:LOG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wortkasten-backup-'+dayKey()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
