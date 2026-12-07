@@ -192,9 +192,46 @@ textarea{resize:vertical}
 .saybar .spk{background:var(--paper);box-shadow:var(--sh);width:52px;height:52px;color:var(--ink)}
 .done svg{width:120px;height:120px}
 
+/* grammar */
+.gsum{display:grid;gap:10px}
+.gsum div:first-child{font-size:15px;color:var(--mute)}.gsum b{font:700 26px Outfit,sans-serif;color:var(--ink);margin-right:4px}
+.gl{background:var(--paper);border-radius:20px;box-shadow:var(--sh);margin-top:10px;overflow:hidden}
+.gl summary{list-style:none;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;cursor:pointer;min-height:64px}
+.gl summary::-webkit-details-marker{display:none}
+.gn{width:44px;height:44px;border-radius:14px;background:var(--yel);color:var(--onyel);display:grid;place-items:center;font:700 18px Outfit,sans-serif}
+.gt b{display:block;font-size:16px}.gt small{color:var(--mute);font-size:13px}
+.chev{font-size:24px;color:var(--mute);transition:transform .2s}.gl[open] .chev{transform:rotate(90deg)}
+.gi{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) 16px;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font-size:15px}
+.gi:focus-visible{outline:3px solid var(--der)}
+.gi::after{content:"›";color:var(--mute);font-size:20px}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent;font-weight:700}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+#gtopic{width:min(640px,100vw);max-height:92vh;overflow:auto}
+.gtop{display:flex;align-items:center;gap:10px}
+.pill{background:var(--yel);color:var(--onyel);font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px}
+.gx p{margin:0 0 8px}.gx b{color:var(--ink)}
+.gnote{background:color-mix(in srgb,var(--yel) 25%,var(--paper));border-radius:14px;padding:10px 14px;font-size:14px}
+.scroll{overflow-x:auto}
+.gtb{border-collapse:collapse;width:100%;background:var(--paper);border-radius:14px;overflow:hidden;font-size:15px;box-shadow:var(--sh)}
+.gtb th{background:var(--soft);text-align:left;font-size:13px;color:var(--mute);padding:8px 12px;white-space:nowrap}
+.gtb td{padding:8px 12px;border-top:1px solid var(--line)}
+.gtb td:first-child{font-weight:600}
+.gex{display:grid;gap:8px}
+.gex div{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;background:var(--paper);border-radius:14px;padding:6px 4px 6px 14px;box-shadow:var(--sh)}
+.gex b{display:block;font-weight:600}.gex span{color:var(--mute);font-size:14px}
+.gq{background:var(--paper);border-radius:16px;padding:14px;box-shadow:var(--sh);display:grid;gap:10px}
+.gq p{margin:0;font-weight:600;font-size:16px}
+.gq .gap{display:inline-block;min-width:54px;border-bottom:2px solid var(--yeldeep);text-align:center;color:var(--ok)}
+.gopts{display:flex;flex-wrap:wrap;gap:8px}
+.gopts button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.gopts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.gopts button.wrong{background:var(--no);border-color:var(--no);color:#fff;text-decoration:line-through}
+.gnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick .qa:nth-child(3){grid-column:1/-1}
+
 /* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:7}
-.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:7}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600}
 .tabs svg{width:25px;height:25px}
 .tabs a[aria-current=page]{color:var(--ink)}
 .tabs a[aria-current=page] .pip{background:var(--yel)}
@@ -250,6 +287,7 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
   <div class="quick">
     <button class="qa" data-go="scan"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>Scan new words</b><span>Photo of a word list</span></button>
     <button class="qa" data-go="art"><span class="ic" style="color:var(--die)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></span><b>der, die, das</b><span>Train the articles</span></button>
+    <button class="qa" data-go="grammar"><span class="ic" style="color:var(--der)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg></span><b>Grammar</b><span id="qgram">All grammar points of Starten wir! A2, lesson by lesson</span></button>
   </div>
   <div id="lessonWrap"><p class="sec">Your lessons</p><div class="panel" id="lessons"></div></div>
 </section>
@@ -302,6 +340,13 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
   <div id="wempty" class="empty" hidden></div>
 </section>
 
+<section id="v-grammar" class="view" hidden>
+  <div class="panel gsum" id="gprog"></div>
+  <input id="gq" type="search" placeholder="Search grammar, for example Dativ or weil" aria-label="Search grammar" style="margin-top:12px">
+  <div id="glist"></div>
+  <p class="hint" style="margin:16px 4px 0;font-size:13px">Topics follow the table of contents of Starten wir! A2 (Hueber). Explanations and examples are written for this app.</p>
+</section>
+
 <section id="v-learn" class="view" hidden>
   <div class="seg" id="mode">
     <button data-m="de" aria-pressed="true">German → Farsi</button>
@@ -318,6 +363,7 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
   <a href="#today" data-v="today"><span class="pip"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>Today</a>
   <a href="#scan" data-v="scan"><span class="pip"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>Scan</a>
   <a href="#words" data-v="words"><span class="pip"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Words</a>
+  <a href="#grammar" data-v="grammar"><span class="pip"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>Grammar</a>
   <a href="#learn" data-v="learn"><span class="pip"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></svg>Learn<span class="badge" id="badge" hidden></span></a>
 </nav>
 
@@ -351,6 +397,8 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
   </form>
 </dialog>
 
+<dialog id="gtopic"><div class="dlg" id="gbody"></div></dialog>
+
 <dialog id="setd">
   <div class="dlg">
     <h3>Settings</h3>
@@ -374,6 +422,7 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:5px}
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="grammar.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js" defer></script>
 <script>
 {
@@ -422,7 +471,7 @@ ls.get('wk-words',[]).forEach(w=>{if(w&&w.id&&w.de)S.words.set(w.id,w)});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* routing */
-const TITLES={today:['Heute','Today'],scan:['Neue Wörter','Scan new words'],words:['Meine Wörter','My words'],learn:['Lernen','Learn']};
+const TITLES={today:['Heute','Today'],scan:['Neue Wörter','Scan new words'],words:['Meine Wörter','My words'],learn:['Lernen','Learn'],grammar:['Grammatik','Grammar']};
 function route(){let v=location.hash.slice(1);if(!TITLES[v])v='today';
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   $$('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -432,7 +481,7 @@ addEventListener('scroll',()=>$('#bar').classList.toggle('sc',scrollY>4),{passiv
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 
 /* render */
-function render(){renderToday();renderWords();renderLearn();renderFill();
+function render(){renderToday();renderWords();renderLearn();renderFill();renderGrammar();
   const due=[...S.words.values()].filter(w=>(w.due||0)<=Date.now()).length,b=$('#badge');b.hidden=!due;b.textContent=due>99?'99+':due}
 function renderToday(){
   const all=[...S.words.values()],now=Date.now(),due=all.filter(w=>(w.due||0)<=now).length,done=LOG[dayKey()]||0,goal=+SET.goal||20,pct=Math.min(1,done/goal),st=streak(),known=all.filter(w=>(w.box||1)>=4).length;
@@ -448,7 +497,7 @@ function renderToday(){
   $('#lessons').innerHTML=ls_.map(l=>{const p=Math.round(by[l].k/by[l].n*100);return `<div class="lrow"><b>${esc(lname(l))}</b><div class="track"><i style="width:${p}%"></i></div><span>${by[l].k} / ${by[l].n}</span></div>`}).join('');
 }
 $('#startToday').onclick=()=>{if(!S.words.size)return go('scan');S.mode='de';$('#scope').value='all';go('learn');startSession()};
-$$('.qa').forEach(b=>b.onclick=()=>{if(b.dataset.go==='scan')return go('scan');S.mode='art';S.ses=null;go('learn');renderLearn()});
+$$('.qa').forEach(b=>b.onclick=()=>{if(b.dataset.go==='scan')return go('scan');if(b.dataset.go==='grammar')return go('grammar');S.mode='art';S.ses=null;go('learn');renderLearn()});
 
 function rowHTML(w){const a=artOk(w.article);return `<div class="w ${a?'a-'+a:''}"><button class="wm" data-edit="${esc(w.id)}"><span class="de">${deLine(w)}</span>${w.plural?`<span class="pl">Pl. ${esc(w.plural)}</span>`:''}${w.forms?`<span class="pl">${esc(w.forms)}</span>`:''}${w.fa?`<span class="fa" lang="fa" dir="rtl">${esc(w.fa)}</span>`:''}${w.en?`<span class="en">${esc(w.en)}</span>`:''}</button><span class="meta"><span>${esc(w.lesson||'')}</span>${lvl(w.box)}</span><button class="spk" data-say="${esc(w.id)}" aria-label="Hear ${esc(w.de)}">${SPK}</button></div>`}
 function renderWords(){
@@ -668,6 +717,45 @@ function drawTour(){const[t,p,pic]=TOUR[tourI];$('#tourBody').innerHTML=`<div cl
   $('#tourNext').onclick=()=>{if(tourI<TOUR.length-1){tourI++;drawTour()}else{tourD.close();ls.set('wk-intro',1)}}}
 function openTour(){tourI=0;drawTour();showD(tourD)}
 $('#tourAgain').onclick=()=>{setd.close();openTour()};
+
+/* grammar */
+const G=window.GRAMMAR||[],GL=ls.get('wk-gram',{});
+const gid=(l,i)=>l+'-'+i,gTotal=G.reduce((n,L)=>n+L.p.length,0);
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+let gOpenL=+String(ls.get('wk-lesson','L5')).slice(1)||1,gCur=null;
+function renderGrammar(){const done=Object.values(GL).filter(Boolean).length,pc=Math.round(done/Math.max(1,gTotal)*100);
+  $('#gprog').innerHTML=`<div><b>${done}</b>of ${gTotal} grammar topics learned</div><div class="track"><i style="width:${pc}%"></i></div>`;
+  $('#qgram').textContent=done?`${done} of ${gTotal} topics learned`:'All grammar points of Starten wir! A2, lesson by lesson';
+  const q=$('#gq').value.trim().toLowerCase();
+  $('#glist').innerHTML=G.map(L=>{const items=L.p.map((t,i)=>({t,i})).filter(({t})=>!q||(t.h+' '+t.x.join(' ')+' '+t.e.map(e=>e.join(' ')).join(' ')+' '+(t.tb?t.tb.r.flat().join(' '):'')).toLowerCase().includes(q));
+    if(!items.length)return'';const d=L.p.filter((_,i)=>GL[gid(L.l,i)]).length;
+    return `<details class="gl" data-l="${L.l}" ${q||gOpenL===L.l?'open':''}><summary><span class="gn">${L.l}</span><span class="gt"><b>${esc(L.t)}</b><small>Lesson ${L.l} · ${d} / ${L.p.length} learned</small></span><span class="chev">›</span></summary>${items.map(({t,i})=>`<button class="gi" data-g="${gid(L.l,i)}"><span class="ck ${GL[gid(L.l,i)]?'on':''}">✓</span><span>${esc(t.h)}</span></button>`).join('')}</details>`}).join('')||'<p class="empty">No topic matches your search.</p>'}
+$('#gq').oninput=renderGrammar;
+$('#glist').addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.dataset.l)gOpenL=+d.dataset.l},true);
+$('#glist').onclick=e=>{const b=e.target.closest('[data-g]');if(b)openTopic(b.dataset.g)};
+const gFlat=()=>G.flatMap(L=>L.p.map((_,j)=>gid(L.l,j)));
+function openTopic(id){const[l,i]=id.split('-').map(Number);const L=G.find(x=>x.l===l),t=L&&L.p[i];if(!t)return;
+  gCur={id,l,i,ans:{},ord:t.q.map(q=>shuffle(q.o.map((_,j)=>j)))};gOpenL=l;drawTopic();const d=$('#gtopic');if(!d.open)showD(d);d.scrollTop=0}
+function drawTopic(){const{id,l,i}=gCur,L=G.find(x=>x.l===l),t=L.p[i],fl=gFlat(),k=fl.indexOf(id),learned=!!GL[id];
+  const tb=t.tb?`<div class="scroll"><table class="gtb"><thead><tr>${t.tb.h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${t.tb.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+  const ex=`<div class="gex">${t.e.map(([de,en])=>`<div><span><b>${esc(de)}</b><span>${esc(en)}</span></span><button class="spk" data-gs="${esc(de)}" aria-label="Hear the sentence">${SPK}</button></div>`).join('')}</div>`;
+  const qz=t.q.map((q,qi)=>{const a=gCur.ans[qi];const ok=a===0;const gapTxt=a===undefined?'':(ok?q.o[0]:'');
+    return `<div class="gq"><p>${esc(q.s).replace('___',`<span class="gap">${esc(gapTxt)||'&nbsp;'}</span>`)}</p><div class="gopts">${gCur.ord[qi].map(j=>{let c='';if(a!==undefined){if(j===0)c='right';else if(j===a)c='wrong'}return `<button data-q="${qi}" data-o="${j}" class="${c}" ${ok?'disabled':''}>${esc(q.o[j])}</button>`}).join('')}</div>${a!==undefined&&!ok?'<span class="hint" style="margin:0">Not quite. The green one is right.</span>':''}</div>`}).join('');
+  $('#gbody').innerHTML=`<div class="gtop"><span class="pill">Lesson ${l} · ${esc(L.t)}</span><button class="icon" data-gc aria-label="Close" style="width:40px;height:40px">✕</button></div>
+    <h2 style="font-size:26px">${esc(t.h)}</h2><div class="gx">${t.x.map(p=>`<p>${md(p)}</p>`).join('')}</div>${t.note?`<p class="gnote">${esc(t.note)}</p>`:''}${tb}
+    <p class="sec" style="margin:8px 4px 0">Examples</p>${ex}<p class="sec" style="margin:8px 4px 0">Check yourself</p>${qz}
+    <button class="btn ${learned?'':'primary'}" data-gl>${learned?'✓ Learned · tap to undo':'Mark as learned'}</button>
+    <div class="gnav"><button class="btn" data-gn="${k-1}" ${k<=0?'disabled':''}>‹ Previous</button><button class="btn" data-gn="${k+1}" ${k>=fl.length-1?'disabled':''}>Next ›</button></div>`}
+$('#gbody').onclick=e=>{const b=e.target.closest('button');if(!b||!gCur)return;
+  if(b.hasAttribute('data-gc')){$('#gtopic').close();return}
+  if(b.dataset.gs){say({de:b.dataset.gs});return}
+  if(b.hasAttribute('data-gl')){GL[gCur.id]=!GL[gCur.id];ls.set('wk-gram',GL);drawTopic();renderGrammar();return}
+  if(b.dataset.gn!=null){const fl=gFlat();const n=fl[+b.dataset.gn];if(n)openTopic(n);return}
+  if(b.dataset.q!=null){const qi=+b.dataset.q,o=+b.dataset.o;gCur.ans[qi]=o;
+    const t=G.find(x=>x.l===gCur.l).p[gCur.i];
+    if(t.q.every((_,j)=>gCur.ans[j]===0)&&!GL[gCur.id]){GL[gCur.id]=true;ls.set('wk-gram',GL);toast('Richtig! Topic marked as learned');renderGrammar()}
+    drawTopic()}};
+$('#gtopic').addEventListener('close',()=>{gCur=null});
 
 /* learn */
 function pool(){const sc=$('#scope').value;let a=[...S.words.values()];if(sc!=='all')a=a.filter(w=>w.lesson===sc);if(S.mode==='art')a=a.filter(w=>w.article);return a}
